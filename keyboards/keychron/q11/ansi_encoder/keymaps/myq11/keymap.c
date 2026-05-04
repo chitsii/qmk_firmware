@@ -32,23 +32,21 @@ enum layers{
 };
 
 enum custom_keycodes {
-    M_JIGL = SAFE_RANGE,  // Mouse Jiggler トグルキー
+    M_JIGL = SAFE_RANGE,  // Jiggler トグルキー (ScrollLock toggle)
     OS_LANG,              // OS別: Mac=CapsLock / Win=F13
 };
 
 #define KC_TASK LGUI(KC_TAB)
 #define KC_FLXP LGUI(KC_E)
+#define GUI_SYM MO(NUM_SYM)  // 左Winキーを記号レイヤーに
 
-// Space長押しでNUM_SYMレイヤーへ
-#define SPC_SYM LT(NUM_SYM, KC_SPC)
 // #define ENT_CTL RCTL_T(KC_ENT)
 // #define ENT_GUI RGUI_T(KC_ENT)
 
-// Mouse Jiggler グローバル変数
-bool is_mouse_jiggle_active = false;
-bool mouse_jiggle_direction = false; // 左右の方向を交互に切り替え
-uint16_t mouse_jiggle_frequency = 15000; // 15秒ごとにマウス移動
-uint16_t mouse_jiggle_timer = 0;
+// Jiggler グローバル変数
+bool is_jiggle_active = false;
+uint16_t jiggle_frequency = 15000; // 15秒ごとにScrollLock toggle
+uint16_t jiggle_timer = 0;
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [MAC_BASE] = LAYOUT_91_ansi(
@@ -57,7 +55,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,      KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,    KC_RBRC,  KC_BSLS,            DF(WIN_BASE),
         _______,  KC_BSPC,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,      KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,              KC_CAPS,             DF(WIN_BASE_JP),
         _______,  KC_LSFT,            KC_Z,     KC_X,     KC_C,     KC_V,      KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,              KC_RSFT,  KC_UP,
-        _______,  KC_LGUI,  KC_LALT,  KC_LCTL,  MO(MAC_FN),         SPC_SYM,                       KC_ENT,            OS_LANG,  MO(MAC_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        _______,  KC_LGUI,  KC_LALT,  KC_LCTL,  MO(MAC_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(MAC_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [MAC_FN] = LAYOUT_91_ansi(
         M_JIGL,  _______,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   _______,  _______,  RM_TOGG,
@@ -73,7 +71,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,      KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,    KC_RBRC,  KC_BSLS,            DF(WIN_BASE),
         _______,  KC_BSPC,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,      KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,              KC_F13,             DF(WIN_BASE_JP),
         _______,  KC_LSFT,  KC_Z,     KC_X,     KC_C,     KC_V,      KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,              KC_RSFT,  KC_UP,
-        _______,  KC_LCTL,  KC_LGUI,  KC_LALT,  MO(WIN_FN),         SPC_SYM,                       KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        _______,  KC_LCTL,  GUI_SYM,  KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [WIN_BASE_JP] = LAYOUT_91_ansi(
         KC_MUTE,  KC_GRV,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   KC_NO,    KC_NO,    KC_MUTE,
@@ -81,7 +79,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,      KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,    KC_RBRC,  KC_BSLS,            DF(WIN_BASE),
         _______,  KC_BSPC,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,      KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,              KC_GRV,             DF(WIN_BASE_JP),
         _______,  KC_LSFT,  KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,              KC_RSFT,  KC_UP,
-        _______,  KC_LCTL,  KC_LGUI,  KC_LALT,  MO(WIN_FN),         SPC_SYM,                       KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        _______,  KC_LCTL,  GUI_SYM,  KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [WIN_FN] = LAYOUT_91_ansi(
         M_JIGL,  _______,  KC_BRID,  KC_BRIU,  LGUI(KC_TAB), LGUI(KC_E), RM_VALD,   RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,    KC_VOLU,  _______,  _______,  RM_TOGG,
@@ -240,22 +238,21 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 // }
 
 // Tapping Term の個別設定（オプション）
-uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
-    switch (keycode) {
-        case SPC_SYM:
-        // case ENT_CTL:
-            return 180;  // Space/Enterは少し短めに（デフォルト200ms）
-        default:
-            return TAPPING_TERM;
-    }
-}
+// uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+//     switch (keycode) {
+//         // case ENT_CTL:
+//         //     return 180;
+//         default:
+//             return TAPPING_TERM;
+//     }
+// }
 
-// Mouse Jiggler: キー処理
+// Jiggler: キー処理
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case M_JIGL:
             if (record->event.pressed) {
-                is_mouse_jiggle_active = !is_mouse_jiggle_active;
+                is_jiggle_active = !is_jiggle_active;
             }
             return false;
 
@@ -274,24 +271,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-// Mouse Jiggler: タイマー処理
+// Jiggler: タイマー処理
 void matrix_scan_user(void) {
     if (is_keyboard_master()) {
         // Split keyboardのマスター側のみでタイマーを初期化
-        if (mouse_jiggle_timer == 0) {
-            mouse_jiggle_timer = timer_read();
+        if (jiggle_timer == 0) {
+            jiggle_timer = timer_read();
         }
     }
 
-    if (is_mouse_jiggle_active) {
-        if (timer_elapsed(mouse_jiggle_timer) > mouse_jiggle_frequency) {
-            mouse_jiggle_timer = timer_read();
-            if (mouse_jiggle_direction) {
-                tap_code(MS_LEFT);
-            } else {
-                tap_code(MS_RGHT);
-            }
-            mouse_jiggle_direction = !mouse_jiggle_direction;
+    if (is_jiggle_active) {
+        if (timer_elapsed(jiggle_timer) > jiggle_frequency) {
+            jiggle_timer = timer_read();
+            // ScrollLock を toggle (on -> off) してスリープ防止
+            tap_code(KC_SCRL);
+            wait_ms(1);
+            tap_code(KC_SCRL);
         }
     }
 }
