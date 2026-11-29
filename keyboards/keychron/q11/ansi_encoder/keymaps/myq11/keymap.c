@@ -54,6 +54,8 @@ enum layers{
 
 enum custom_keycodes {
     OS_LANG = SAFE_RANGE,  // OS別: Mac=CapsLock / Win=F13
+    OS_BQT,                // ` (JIS設定のPCでは Shift+@ の位置)
+    OS_TILD,               // ~ (JIS設定のPCでは Shift+^ の位置)
 };
 
 #define KC_TASK LGUI(KC_TAB)
@@ -98,11 +100,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [WIN_FN] = LAYOUT_91_ansi(
         _______,  _______,  KC_BRID,  KC_BRIU,  LGUI(KC_TAB), LGUI(KC_E), RM_VALD,   RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,    KC_VOLU,  _______,  _______,  RM_TOGG,
-        _______,  KC_GRV,   KC_F1,    KC_F2,    KC_F3,        KC_F4,      KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,     _______,            _______,
+        _______,  OS_BQT,   KC_F1,    KC_F2,    KC_F3,        KC_F4,      KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,     _______,            _______,
         _______,  KC_CAPS,  _______,   KC_NO,    KC_NO,        KC_NO,      KC_NO,     KC_PGUP,  KC_HOME,  KC_UP,    KC_END,   _______,  _______,    _______,  _______,            _______,
         _______,  _______,  KC_NO,    KC_NO,    KC_NO,        KC_NO,      KC_NO,     KC_PGDN,  KC_LEFT,  KC_DOWN,  KC_RGHT,  _______,  _______,              _______,            _______,
         _______,  _______,  _______,  _______,  _______,      _______,    _______,   _______,  _______,  _______,  _______,  _______,              _______,  _______,
-        _______,  _______,  _______,  _______,  _______,                _______,                       _______,            _______,  _______,    _______,  _______,  _______,  _______),
+        _______,  _______,  _______,  _______,  _______,                _______,                       OS_TILD,            _______,  _______,    _______,  _______,  _______,  _______),
 };
 
 // Layer-conditional key overrides for WIN_BASE_JP layer only
@@ -262,6 +264,27 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     tap_code(KC_GRV);
                 } else {
                     tap_code(KC_F13);
+                }
+            }
+            return false;
+
+        // ` と ~ : JIS設定のPCでは KC_GRV が半角/全角になるため、JISでの位置を送る
+        case OS_BQT:
+            if (record->event.pressed) {
+                if (default_layer_state & (1UL << WIN_BASE_JP)) {
+                    tap_code16(LSFT(KC_LBRC));  // JP_GRV
+                } else {
+                    tap_code16(KC_GRV);
+                }
+            }
+            return false;
+
+        case OS_TILD:
+            if (record->event.pressed) {
+                if (default_layer_state & (1UL << WIN_BASE_JP)) {
+                    tap_code16(LSFT(KC_EQL));   // JP_TILD
+                } else {
+                    tap_code16(LSFT(KC_GRV));
                 }
             }
             return false;
