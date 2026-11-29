@@ -18,3 +18,6 @@
 #define SPLIT_USB_DETECT
 #define SPLIT_USB_TIMEOUT 2000
 #define USB_MAX_POWER_CONSUMPTION 100
+
+// USBの個体番号を固定値にする（マイコン固有IDの代わり）
+#define SERIAL_NUMBER "Q11A2611"
