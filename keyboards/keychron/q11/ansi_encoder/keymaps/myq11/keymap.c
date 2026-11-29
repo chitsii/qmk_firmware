@@ -54,8 +54,7 @@ enum layers{
 };
 
 enum custom_keycodes {
-    M_JIGL = SAFE_RANGE,  // Jiggler トグルキー (ScrollLock toggle)
-    OS_LANG,              // OS別: Mac=CapsLock / Win=F13
+    OS_LANG = SAFE_RANGE,  // OS別: Mac=CapsLock / Win=F13
 };
 
 #define KC_TASK LGUI(KC_TAB)
@@ -65,10 +64,6 @@ enum custom_keycodes {
 // #define ENT_CTL RCTL_T(KC_ENT)
 // #define ENT_GUI RGUI_T(KC_ENT)
 
-// Jiggler グローバル変数
-bool is_jiggle_active = false;
-uint16_t jiggle_frequency = 15000; // 15秒ごとにScrollLock toggle
-uint16_t jiggle_timer = 0;
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [MAC_BASE] = LAYOUT_91_ansi(
@@ -80,7 +75,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_LGUI,  KC_LALT,  KC_LCTL,  MO(MAC_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(MAC_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [MAC_FN] = LAYOUT_91_ansi(
-        M_JIGL,  _______,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   _______,  _______,  RM_TOGG,
+        _______,  _______,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   _______,  _______,  RM_TOGG,
         _______,  _______,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   KC_DEL,            _______,
         _______,  _______,   KC_NO,    KC_NO,    KC_NO,    KC_NO,    KC_NO,     KC_PGUP,  LGUI(KC_LEFT), KC_UP, LGUI(KC_RGHT), _______,  _______,  _______,  _______,  _______,
         _______,  _______,  KC_NO,    KC_NO,    KC_NO,    KC_NO,    KC_NO,     KC_PGDN,  KC_LEFT,  KC_DOWN,  KC_RGHT,  _______,  _______,              _______,            _______,
@@ -104,7 +99,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_LCTL,  GUI_SYM,  KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [WIN_FN] = LAYOUT_91_ansi(
-        M_JIGL,  _______,  KC_BRID,  KC_BRIU,  LGUI(KC_TAB), LGUI(KC_E), RM_VALD,   RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,    KC_VOLU,  _______,  _______,  RM_TOGG,
+        _______,  _______,  KC_BRID,  KC_BRIU,  LGUI(KC_TAB), LGUI(KC_E), RM_VALD,   RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,    KC_VOLU,  _______,  _______,  RM_TOGG,
         _______,  KC_GRV,   KC_F1,    KC_F2,    KC_F3,        KC_F4,      KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,     _______,            _______,
         _______,  KC_CAPS,  _______,   KC_NO,    KC_NO,        KC_NO,      KC_NO,     KC_PGUP,  KC_HOME,  KC_UP,    KC_END,   _______,  _______,    _______,  _______,            _______,
         _______,  _______,  KC_NO,    KC_NO,    KC_NO,        KC_NO,      KC_NO,     KC_PGDN,  KC_LEFT,  KC_DOWN,  KC_RGHT,  _______,  _______,              _______,            _______,
@@ -269,15 +264,8 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 //     }
 // }
 
-// Jiggler: キー処理
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case M_JIGL:
-            if (record->event.pressed) {
-                is_jiggle_active = !is_jiggle_active;
-            }
-            return false;
-
         case OS_LANG:
             if (record->event.pressed) {
                 if (default_layer_state & (1UL << MAC_BASE)) {
@@ -291,24 +279,4 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
     }
     return true;
-}
-
-// Jiggler: タイマー処理
-void matrix_scan_user(void) {
-    if (is_keyboard_master()) {
-        // Split keyboardのマスター側のみでタイマーを初期化
-        if (jiggle_timer == 0) {
-            jiggle_timer = timer_read();
-        }
-    }
-
-    if (is_jiggle_active) {
-        if (timer_elapsed(jiggle_timer) > jiggle_frequency) {
-            jiggle_timer = timer_read();
-            // ScrollLock を toggle (on -> off) してスリープ防止
-            tap_code(KC_SCRL);
-            wait_ms(1);
-            tap_code(KC_SCRL);
-        }
-    }
 }
