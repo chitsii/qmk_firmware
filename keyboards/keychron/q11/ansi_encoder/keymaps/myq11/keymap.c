@@ -15,6 +15,28 @@
  */
 #include QMK_KEYBOARD_H
 // #include "keymap_extras/keymap_japanese.h"
+#include "usb_util.h"
+
+bool is_keyboard_left_impl(void);
+
+// 左は常に親機にする。
+// 既定の判定は「USB接続が SPLIT_USB_TIMEOUT 以内に確立したら親機」だが、
+// ホスト側の確立が遅いと左が子機と誤判定され、USB切断→ウォッチドッグ再起動を繰り返す。
+// USBは常に左に挿す運用なので、左は待たずに親機と決める。
+// 右は従来どおり、単体で挿したとき（書き込み時など）だけ親機になる。
+bool is_keyboard_master_impl(void) {
+    if (is_keyboard_left_impl()) {
+        return true;
+    }
+    for (uint16_t i = 0; i < 200; i++) {
+        if (usb_connected_state()) {
+            return true;
+        }
+        wait_ms(10);
+    }
+    usb_disconnect();
+    return false;
+}
 
 void keyboard_post_init_user(void) {
 #ifdef RGB_MATRIX_ENABLE
