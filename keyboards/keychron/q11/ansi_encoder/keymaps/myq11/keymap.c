@@ -50,7 +50,6 @@ enum layers{
     WIN_BASE,
     WIN_BASE_JP,
     WIN_FN,
-    NUM_SYM,  // 記号レイヤー追加
 };
 
 enum custom_keycodes {
@@ -59,7 +58,6 @@ enum custom_keycodes {
 
 #define KC_TASK LGUI(KC_TAB)
 #define KC_FLXP LGUI(KC_E)
-#define GUI_SYM MO(NUM_SYM)  // 左Winキーを記号レイヤーに
 
 // #define ENT_CTL RCTL_T(KC_ENT)
 // #define ENT_GUI RGUI_T(KC_ENT)
@@ -88,7 +86,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,      KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,    KC_RBRC,  KC_BSLS,            DF(WIN_BASE),
         _______,  KC_BSPC,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,      KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,              KC_F13,             DF(WIN_BASE_JP),
         _______,  KC_LSFT,  KC_Z,     KC_X,     KC_C,     KC_V,      KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,              KC_RSFT,  KC_UP,
-        _______,  KC_LCTL,  GUI_SYM,  KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        _______,  KC_LCTL,  KC_LGUI, KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [WIN_BASE_JP] = LAYOUT_91_ansi(
         KC_MUTE,  KC_GRV,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   KC_NO,    KC_NO,    KC_MUTE,
@@ -96,7 +94,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,      KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,    KC_RBRC,  KC_BSLS,            DF(WIN_BASE),
         _______,  KC_BSPC,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,      KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,              KC_GRV,             DF(WIN_BASE_JP),
         _______,  KC_LSFT,  KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,              KC_RSFT,  KC_UP,
-        _______,  KC_LCTL,  GUI_SYM,  KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        _______,  KC_LCTL,  KC_LGUI, KC_LALT,  MO(WIN_FN),         KC_SPC,                        KC_ENT,            OS_LANG,  MO(WIN_FN), KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [WIN_FN] = LAYOUT_91_ansi(
         _______,  _______,  KC_BRID,  KC_BRIU,  LGUI(KC_TAB), LGUI(KC_E), RM_VALD,   RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,    KC_VOLU,  _______,  _______,  RM_TOGG,
@@ -105,15 +103,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  KC_NO,    KC_NO,    KC_NO,        KC_NO,      KC_NO,     KC_PGDN,  KC_LEFT,  KC_DOWN,  KC_RGHT,  _______,  _______,              _______,            _______,
         _______,  _______,  _______,  _______,  _______,      _______,    _______,   _______,  _______,  _______,  _______,  _______,              _______,  _______,
         _______,  _______,  _______,  _______,  _______,                _______,                       _______,            _______,  _______,    _______,  _______,  _______,  _______),
-
-    [NUM_SYM] = LAYOUT_91_ansi(
-        _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,  _______,  _______,  _______,  _______,    _______,  _______,  _______,  _______,
-        _______,  KC_GRV,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,     KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,     KC_F12,   _______,            _______,
-        _______,  _______,  KC_TILD,  _______,  _______,  _______,  KC_CIRC,   _______,  KC_PLUS,  KC_LBRC,  KC_RBRC,  _______,  _______,    _______,  _______,            _______,
-        _______,  _______,  KC_EXLM,  KC_AT,    KC_HASH,  KC_PERC,  KC_DLR,    KC_AMPR,  KC_EQL,   KC_LPRN,  KC_RPRN,  KC_UNDS,  _______,              KC_PIPE,            _______,
-        _______,  _______,  _______,  _______,  _______,  _______,  _______,   KC_ASTR,  KC_MINS,  KC_LCBR,  KC_RCBR,  _______,              _______,  _______,
-        _______,  _______,  _______,  _______,  _______,            _______,                       OS_LANG,            _______,  _______,    _______,  _______,  _______,  _______),
-
 };
 
 // Layer-conditional key overrides for WIN_BASE_JP layer only
@@ -195,14 +184,14 @@ const key_override_t ko_jp_rcbr = ko_make_with_layers_negmods_and_options(
     MOD_MASK_SHIFT, KC_RBRC, LSFT(KC_BSLS),
     (1 << WIN_BASE_JP), MOD_MASK_CAG, ko_option_no_reregister_trigger);
 
-// \ (no shift) -> \ (JIS layout: \ position has ], \ is at INT3/Yen key with shift)
+// \ (no shift) -> \ (JIS layout: \ position has ], \ is the INT1 (ro) key = JP_BSLS)
 const key_override_t ko_jp_bsls = ko_make_with_layers_negmods_and_options(
-    0, KC_BSLS, LSFT(KC_INT3),
+    0, KC_BSLS, KC_INT1,
     (1 << WIN_BASE_JP), MOD_MASK_CSAG, ko_option_no_reregister_trigger);
 
-// Shift+\ -> | (JIS layout: Shift+\ outputs }, | is at Shift+INT1)
+// Shift+\ -> | (JIS layout: Shift+\ outputs }, | is Shift+INT3 (yen) = JP_PIPE)
 const key_override_t ko_jp_pipe = ko_make_with_layers_negmods_and_options(
-    MOD_MASK_SHIFT, KC_BSLS, LSFT(KC_INT1),
+    MOD_MASK_SHIFT, KC_BSLS, LSFT(KC_INT3),
     (1 << WIN_BASE_JP), MOD_MASK_CAG, ko_option_no_reregister_trigger);
 
 // Shift+; -> : (JIS layout: : )
@@ -238,8 +227,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [MAC_FN]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_VALD, RM_VALU) },
     [WIN_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
     [WIN_BASE_JP] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [WIN_FN]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_VALD, RM_VALU) },
-    [NUM_SYM]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }
+    [WIN_FN]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_VALD, RM_VALU) }
 };
 #endif // ENCODER_MAP_ENABLE
 
